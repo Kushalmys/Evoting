@@ -33,3 +33,7 @@ Salted, iterated SHA-256 PINs; OTP second step; expiring random session tokens; 
 ## Limits (say these in the viva)
 This is a classroom prototype, not fit for a real election. No HTTPS, OTP is shown on screen instead of sent by SMS, data is in memory, the server handles one request at a time, an insider controlling the server could rewrite the whole chain, and remote voting cannot prevent someone pressuring a voter at home.
 Have native speakers check the translations.
+
+## GitHub Pages
+Push these files to the `main` branch, set Settings > Pages > Source to "GitHub Actions", then run the workflow.
+The Pages version runs entirely in the visitor's browser: each visitor has a separate copy of the data, a refresh resets it (including opening the admin page), and passwords and votes can be inspected or altered. Demo only.

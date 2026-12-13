@@ -33,9 +33,12 @@ const $=i=>document.getElementById(i);
 for(const k in L)$("lang").add(new Option(L[k][0],k));
 $("lang").onchange=()=>draw();
 function size(d){px=Math.min(32,Math.max(18,px+d));document.body.style.fontSize=px+"px"}
+const wasm=window.createApp?createApp():null; // set on GitHub Pages
 async function api(p,data){
-  const r=await fetch("/api/"+p,{method:"POST",body:new URLSearchParams(data)});
-  const j=await r.json(); if(j.error)throw j.error; return j}
+  const body=new URLSearchParams(data).toString();
+  const j=wasm?JSON.parse((await wasm).ccall("api","string",["string","string"],["/api/"+p,body]))
+    :await(await fetch("/api/"+p,{method:"POST",body})).json();
+  if(j.error)throw j.error; return j}
 async function run(f){err=false;try{await f()}catch(e){err=e;if(e==="session expired")step="login"}draw()}
 const login=()=>{const d={id:$("a").value.trim().toUpperCase(),pin:$("b").value};run(async()=>{const j=await api("login",d);token=j.token;otp=j.demoOtp;step="otp"})};
 const check=()=>{const v=$("a").value;run(async()=>{list=(await api("otp",{token,otp:v})).candidates;step="choose"})};
