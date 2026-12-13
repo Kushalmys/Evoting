@@ -24,7 +24,8 @@ Open http://localhost:8080 (admin page: http://localhost:8080/#admin)
 | Inheritance | `Voter`, `Admin` |
 | Polymorphism | `role()`, `maxAttempts()` |
 | Encapsulation | private PIN hash, `Ledger` chain |
-| Composition | `Election` |
+| Composition | `VotingSystem` owns elections and voters |
+| More inheritance | `LokSabha`, `Assembly`, `Panchayat` extend `Election` |
 | Exceptions | `VoteError` |
 
 ## Security

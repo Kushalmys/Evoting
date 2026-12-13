@@ -21,7 +21,7 @@ int main(){
 #else
     signal(SIGPIPE,SIG_IGN);
 #endif
-    Election e;e.seed();
+    VotingSystem e;e.seed();
     auto s=socket(AF_INET,SOCK_STREAM,0);
     int on=1;setsockopt(s,SOL_SOCKET,SO_REUSEADDR,(const char*)&on,sizeof on);
     sockaddr_in a{};a.sin_family=AF_INET;a.sin_port=htons(8080);
