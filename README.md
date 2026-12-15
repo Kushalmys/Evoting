@@ -38,3 +38,5 @@ Have native speakers check the translations.
 ## GitHub Pages
 Push these files to the `main` branch, set Settings > Pages > Source to "GitHub Actions", then run the workflow.
 The Pages version runs entirely in the visitor's browser: each visitor has a separate copy of the data, a refresh resets it (including opening the admin page), and passwords and votes can be inspected or altered. Demo only.
+
+Voice clips are pre-generated with espeak-ng (web/audio.js); rerun `python3 gen_audio.py` after changing text. `AuditLog : Observer` shows the Observer pattern.

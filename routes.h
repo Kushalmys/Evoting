@@ -38,6 +38,8 @@ static string route(VotingSystem& v,const string& path,std::map<string,string> f
             j+=string(i++?",":"")+"{\"name\":\""+e->name()+"\",\"open\":"+flag(e->open)+",\"intact\":"+flag(e->ledger.verify())+",\"total\":"+std::to_string(e->ledger.size())+",\"results\":[";
             for(auto& c:e->candidates)j+=(c.id>1?",":"")+string("{\"name\":\"")+c.name+"\",\"votes\":"+std::to_string(t[c.id])+"}";
             j+="]}";}
+        j+="],\"log\":[";auto& a=v.audit.entries;
+        for(size_t k=a.size(),n=0;k&&n<8;n++)j+=string(n?",":"")+"\""+a[--k]+"\"";
         return j+"]}";}
     throw VoteError("not found");
 }

@@ -48,8 +48,8 @@ int main(){
         if(h!=string::npos){
             string method,path,body,type="application/json",status="200 OK";
             std::stringstream(req)>>method>>path;
-            if(method=="GET"){std::ifstream in("web/index.html",std::ios::binary);std::stringstream x;x<<in.rdbuf();
-                body=x.str();type="text/html; charset=utf-8";}
+            if(method=="GET"){bool au=path=="/audio.js";std::ifstream in(au?"web/audio.js":"web/index.html",std::ios::binary);std::stringstream x;x<<in.rdbuf();
+                body=x.str();type=au?"text/javascript":"text/html; charset=utf-8";}
             else try{body=route(e,path,parse(req.substr(h+4)));}
             catch(const VoteError& x){status="400 Bad Request";body=string("{\"error\":\"")+x.what()+"\"}";}
             string res="HTTP/1.1 "+status+"\r\nContent-Type: "+type+"\r\nCache-Control: no-store\r\nX-Frame-Options: DENY\r\nConnection: close\r\nContent-Length: "+std::to_string(body.size())+"\r\n\r\n"+body;

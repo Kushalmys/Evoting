@@ -12,25 +12,35 @@ public:
     virtual std::string name() const=0;
 protected:
     void add(std::string n,std::string p,std::string s){candidates.push_back({(int)candidates.size()+1,n,p,s});}
-    void addNota(){add("NOTA","","❌");}
+    void addNota(){add("NOTA","","nota");}
 };
 class LokSabha : public Election {
 public:
-    LokSabha():Election("LS"){add("Asha Rao","Green Future Party","🌳");add("Vikram Singh","People's Unity Front","🤝");
-        add("Meena Iyer","Progress Alliance","🚲");add("Imran Sheikh","Citizens' Voice","🔔");addNota();}
+    LokSabha():Election("LS"){add("Asha Rao","Green Future Party","tree");add("Vikram Singh","People's Unity Front","hands");
+        add("Meena Iyer","Progress Alliance","cycle");add("Imran Sheikh","Citizens' Voice","bell");addNota();}
     std::string name() const override{return "Lok Sabha";}
 };
 class Assembly : public Election {
 public:
-    Assembly():Election("AS"){add("Kavya Gowda","Green Future Party","🌳");add("Ravi Kumar","People's Unity Front","🤝");
-        add("Farah Ali","Progress Alliance","🚲");add("Joseph D'Souza","Citizens' Voice","🔔");addNota();}
+    Assembly():Election("AS"){add("Kavya Gowda","Green Future Party","tree");add("Ravi Kumar","People's Unity Front","hands");
+        add("Farah Ali","Progress Alliance","cycle");add("Joseph D'Souza","Citizens' Voice","bell");addNota();}
     std::string name() const override{return "Assembly";}
 };
 class Panchayat : public Election {
 public:
-    Panchayat():Election("PC"){add("Lakshmi Devi","Independent","🪔");add("Mahesh Naik","Independent","🚜");
-        add("Sunita Patil","Independent","📚");add("Gopal Das","Independent","⚽");addNota();}
+    Panchayat():Election("PC"){add("Lakshmi Devi","Independent","lamp");add("Mahesh Naik","Independent","tractor");
+        add("Sunita Patil","Independent","book");add("Gopal Das","Independent","ball");addNota();}
     std::string name() const override{return "Panchayat";}
+};
+
+// Observer pattern: the system notifies listeners of events (no identities logged)
+class Observer{public:virtual ~Observer()=default;virtual void notify(const std::string& ev)=0;};
+class AuditLog : public Observer {
+public:
+    std::vector<std::string> entries;
+    void notify(const std::string& ev) override{
+        char t[16];time_t n=time(nullptr);strftime(t,sizeof t,"%H:%M:%S",localtime(&n));
+        entries.push_back(std::string(t)+"  "+ev);}
 };
 
 // Composition: the system owns voters, sessions and elections
@@ -45,6 +55,7 @@ class VotingSystem {
         return it->second;
     }
 public:
+    AuditLog audit;
     std::vector<std::unique_ptr<Election>> elections;
     Election& at(int i){if(i<0||i>=(int)elections.size())throw VoteError("bad election");return *elections[i];}
     void seed(){
@@ -58,12 +69,13 @@ public:
     std::pair<std::string,std::string> login(const std::string& id,const std::string& pin){
         auto it=voters_.find(id);
         if(it==voters_.end())throw VoteError("bad login");
-        it->second->login(pin);
+        try{it->second->login(pin);}catch(const VoteError&){audit.notify("Failed sign-in");throw;}
         if(it->second->votedCount()==(int)elections.size())throw VoteError("already voted");
         static std::random_device rd;
         std::string tok=randomHex(32),otp=std::to_string(100000+rd()%900000);
         sessions_[tok]={id,otp,false,time(nullptr)+300,0};
         std::cout<<"[demo SMS] OTP for "<<id<<": "<<otp<<std::endl;
+        audit.notify("OTP issued");
         return {tok,otp};
     }
     const Voter& verifyOtp(const std::string& t,const std::string& otp){
@@ -79,6 +91,7 @@ public:
         if(!el.open)throw VoteError("voting closed");
         if(c<1||c>(int)el.candidates.size())throw VoteError("bad candidate");
         voters_[s.id]->markVoted(e);
+        audit.notify("Ballot added: "+el.name());
         return el.ledger.add(c);
     }
     void adminLogin(const std::string& p){admin_.login(p);}
